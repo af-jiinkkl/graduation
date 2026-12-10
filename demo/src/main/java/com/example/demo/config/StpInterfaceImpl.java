@@ -40,9 +40,11 @@ public class StpInterfaceImpl implements StpInterface {
             User user = userMapper.selectById(userId);
             
             if (user != null && user.getRole() != null) {
-                // role = 1 表示管理员
+                // role = 1 管理员，3 核销员，其余为普通用户
                 if (user.getRole() == 1) {
                     roles.add("admin");
+                } else if (user.getRole() == 3) {
+                    roles.add("verifier");
                 } else {
                     roles.add("user");
                 }

@@ -94,7 +94,8 @@ const statusMap = {
   2: '已取消',
   3: '退款中',
   4: '已退款',
-  5: '退款失败'
+  5: '退款失败',
+  6: '已核销'
 }
 
 const getStatusText = (status) => {
@@ -108,7 +109,8 @@ const getStatusType = (status) => {
     2: 'info',
     3: 'warning',
     4: 'danger',
-    5: 'danger'
+    5: 'danger',
+    6: 'info'
   }
   return map[status] || 'info'
 }

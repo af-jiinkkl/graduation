@@ -75,7 +75,7 @@ public class ReminderServiceImpl implements ReminderService {
             // 查询未来 24 小时内的演唱会
             LambdaQueryWrapper<Concert> wrapper24h = new LambdaQueryWrapper<>();
             wrapper24h.between(Concert::getDate, now, after24Hours)
-                     .eq(Concert::getStatus, 1); // 1-正常状态
+                     .in(Concert::getStatus, 1, 2); // 1-售票中，2-售罄（均已出票，需要提醒）
             List<Concert> concerts24h = concertMapper.selectList(wrapper24h);
             
             // 发送 24 小时提醒
@@ -86,7 +86,7 @@ public class ReminderServiceImpl implements ReminderService {
             // 查询未来 2 小时内的演唱会
             LambdaQueryWrapper<Concert> wrapper2h = new LambdaQueryWrapper<>();
             wrapper2h.between(Concert::getDate, now, after2Hours)
-                    .eq(Concert::getStatus, 1);
+                    .in(Concert::getStatus, 1, 2);
             List<Concert> concerts2h = concertMapper.selectList(wrapper2h);
             
             // 发送 2 小时提醒
@@ -175,12 +175,10 @@ public class ReminderServiceImpl implements ReminderService {
     
     /**
      * 获取购买了指定演唱会门票的用户ID列表
+     * 通过 order_user → order → order_fare → fare（fare.venue_id 实际存 concert_id）关联查询
      */
     private List<Integer> getUserIdsByConcert(Integer concertId) {
-        // TODO: 实现根据演唱会ID查询购票用户
-        // 由于当前订单表结构限制，暂时无法直接查询
-        // 需要扩展订单表添加 concert_id 字段，或通过其他方式关联
-        
-        return new ArrayList<>();
+        List<Integer> userIds = orderMapper.selectUserIdsByConcertId(concertId);
+        return userIds != null ? userIds : new ArrayList<>();
     }
 }

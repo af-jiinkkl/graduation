@@ -49,4 +49,13 @@ public interface ETicketService {
      * @return 电子票列表
      */
     List<QrCode> getETicketsByUserId(Integer userId);
+
+    /**
+     * 校验电子票是否属于指定用户（用于防止越权访问）
+     *
+     * @param ticketId 电子票ID
+     * @param userId 用户ID
+     * @return 是否属于该用户
+     */
+    boolean isTicketOwner(Integer ticketId, Integer userId);
 }

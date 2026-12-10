@@ -205,7 +205,8 @@ const getStatusType = (status) => {
     2: 'info',     // 支付关闭
     3: 'warning',  // 退款中
     4: 'danger',   // 已退款
-    5: 'danger'    // 退款失败
+    5: 'danger',   // 退款失败
+    6: 'info'      // 已核销
   }
   return typeMap[status] || 'info'
 }
@@ -217,7 +218,8 @@ const getStatusText = (status) => {
     2: '支付关闭',
     3: '退款中',
     4: '已退款',
-    5: '退款失败'
+    5: '退款失败',
+    6: '已核销'
   }
   return textMap[status] !== undefined ? textMap[status] : '未知状态'
 }

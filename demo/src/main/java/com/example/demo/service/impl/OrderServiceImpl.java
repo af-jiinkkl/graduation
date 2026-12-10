@@ -150,17 +150,14 @@ public class OrderServiceImpl implements OrderService {
             orderFare.setOrderId(order.getId());
             orderFare.setFareId(fareId);
             orderFare.setQuantity(quantity);
-            // 手动生成一个安全的随机正整数作为ID，避免在没有自增属性的数据库上报错
-            // Math.abs 确保生成的 ID 是正数，避免超出数据库 int 范围或引发其他问题
-            orderFare.setId(Math.abs((int)(System.currentTimeMillis() % 1000000000) + (int)(Math.random() * 10000)));
+            // 主键由数据库自增生成（order_fare.id 为 AUTO_INCREMENT）
             orderFareMapper.insert(orderFare);
             
             // 写入 order_fare 记录之前，需要检查是否有主键ID生成机制，如果是UUID或自增，MyBatis Plus会自动处理
             
             // 创建订单用户关联
             OrderUser orderUser = new OrderUser();
-            // 手动生成一个安全的随机正整数作为ID，因为之前截图里看到 order_user 也没有 AUTO_INCREMENT
-            orderUser.setId(Math.abs((int)(System.currentTimeMillis() % 1000000000) + (int)(Math.random() * 10000)));
+            // 主键由数据库自增生成（order_user.id 为 AUTO_INCREMENT）
             orderUser.setUserId(userId);
             orderUser.setOrderId(order.getId());
             orderUser.setSnapshotUsername(user.getAccount());

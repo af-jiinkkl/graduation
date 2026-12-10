@@ -1,9 +1,12 @@
 package com.example.demo.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.example.demo.common.ErrorCode;
 import com.example.demo.common.Result;
 import com.example.demo.entity.QrCode;
+import com.example.demo.exception.BusinessException;
 import com.example.demo.service.ETicketService;
+import com.example.demo.service.OrderService;
 import com.example.demo.service.QRCodeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -26,6 +29,16 @@ public class ETicketController {
     
     @Autowired
     private QRCodeService qrCodeService;
+
+    @Autowired
+    private OrderService orderService;
+
+    /**
+     * 是否管理员或核销员（可以查看任意订单的电子票）
+     */
+    private boolean isStaff() {
+        return StpUtil.hasRole("admin") || StpUtil.hasRole("verifier");
+    }
     
     /**
      * 查询用户的电子票列表
@@ -41,6 +54,10 @@ public class ETicketController {
         
         List<QrCode> tickets;
         if (orderId != null) {
+            // 非管理员/核销员必须校验订单归属，防止越权查看他人电子票
+            if (!isStaff()) {
+                orderService.getOrderDetail(orderId, userId);
+            }
             // 查询指定订单的电子票
             tickets = eTicketService.getETicketsByOrderId(orderId);
         } else {
@@ -66,7 +83,11 @@ public class ETicketController {
     public Result<com.example.demo.dto.ETicketDto> getETicketDetail(@PathVariable Integer ticketId) {
         // 验证用户登录
         StpUtil.checkLogin();
-        
+        Integer userId = StpUtil.getLoginIdAsInt();
+        if (!isStaff() && !eTicketService.isTicketOwner(ticketId, userId)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN);
+        }
+
         com.example.demo.dto.ETicketDto ticket = eTicketService.getETicketDetail(ticketId);
         return Result.success(ticket);
     }
@@ -81,7 +102,11 @@ public class ETicketController {
     public byte[] getQRCodeImage(@PathVariable Integer ticketId) {
         // 验证用户登录
         StpUtil.checkLogin();
-        
+        Integer userId = StpUtil.getLoginIdAsInt();
+        if (!isStaff() && !eTicketService.isTicketOwner(ticketId, userId)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN);
+        }
+
         try {
             // 查询电子票
             com.example.demo.dto.ETicketDto ticket = eTicketService.getETicketDetail(ticketId);
@@ -110,10 +135,12 @@ public class ETicketController {
      */
     @PostMapping("/verify")
     public Result<Boolean> verifyETicket(@RequestBody VerifyRequest request) {
-        // 验证用户登录（核销员权限）
+        // 验证用户登录，并校验核销员/管理员角色
         StpUtil.checkLogin();
-        // TODO: 验证核销员权限
-        
+        if (!isStaff()) {
+            throw new BusinessException(ErrorCode.FORBIDDEN.getCode(), "需要核销员或管理员权限");
+        }
+
         Integer verifierId = StpUtil.getLoginIdAsInt();
         boolean result = eTicketService.verifyETicket(request.getQrcodeContent(), verifierId);
         

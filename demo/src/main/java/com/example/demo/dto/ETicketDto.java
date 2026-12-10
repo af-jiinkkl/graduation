@@ -68,7 +68,7 @@ public class ETicketDto {
     private Integer status;
     
     /**
-     * 订单状态：0-待支付，1-已支付，2-已取消，3-退款中，4-已退款，5-退款失败
+     * 订单状态：0-待支付，1-已支付，2-已取消，3-退款中，4-已退款，5-退款失败，6-已核销
      */
     private Integer orderStatus;
 }

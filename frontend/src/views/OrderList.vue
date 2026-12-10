@@ -9,6 +9,7 @@
           <el-radio-button :label="2">已取消</el-radio-button>
           <el-radio-button :label="4">已退款</el-radio-button>
           <el-radio-button :label="5">退款失败</el-radio-button>
+          <el-radio-button :label="6">已核销</el-radio-button>
         </el-radio-group>
       </el-card>
 
@@ -228,7 +229,8 @@ const getStatusType = (status) => {
     2: 'info',     // 已取消
     3: 'warning',  // 退款中
     4: 'danger',   // 已退款
-    5: 'danger'    // 退款失败
+    5: 'danger',   // 退款失败
+    6: 'info'      // 已核销
   }
   return typeMap[status] || 'info'
 }
@@ -240,7 +242,8 @@ const getStatusText = (status) => {
     2: '已取消',
     3: '退款中',
     4: '已退款',
-    5: '退款失败'
+    5: '退款失败',
+    6: '已核销'
   }
   return textMap[status] !== undefined ? textMap[status] : '未知状态'
 }

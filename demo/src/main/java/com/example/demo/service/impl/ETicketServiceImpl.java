@@ -155,8 +155,8 @@ public class ETicketServiceImpl implements ETicketService {
             Long usedCount = qrCodeMapper.selectCount(countWrapper);
             
             if (totalCount > 0 && totalCount.equals(usedCount)) {
-                // 如果所有票都已核销，更新订单状态为已核销（4）
-                order.setStatus(4);
+                // 如果所有票都已核销，更新订单状态为已核销（6）
+                order.setStatus(6);
                 order.setUpdateTime(LocalDateTime.now());
                 orderMapper.updateById(order);
                 logger.info("订单下所有电子票已核销，更新订单状态为已核销，订单ID: {}", orderId);
@@ -213,10 +213,10 @@ public class ETicketServiceImpl implements ETicketService {
             .map(com.example.demo.entity.OrderUser::getOrderId)
             .collect(java.util.stream.Collectors.toList());
             
-        // 2. 查询这些订单中状态为已支付（1）或已核销（4）的订单ID
+        // 2. 查询这些订单中状态为已支付（1）或已核销（6）的订单ID
         LambdaQueryWrapper<Order> orderWrapper = new LambdaQueryWrapper<>();
         orderWrapper.in(Order::getId, orderIds)
-                    .in(Order::getStatus, java.util.Arrays.asList(1, 4));
+                    .in(Order::getStatus, java.util.Arrays.asList(1, 6));
         List<Order> validOrders = orderMapper.selectList(orderWrapper);
         
         if (validOrders.isEmpty()) {
@@ -291,8 +291,25 @@ public class ETicketServiceImpl implements ETicketService {
         
         // 状态映射：使用电子票自身的状态
         dto.setStatus(qrCode.getStatus() != null ? qrCode.getStatus() : 0);
-        
+        // 附带订单状态，前端据此判断电子票是否已失效（退款/取消）
+        dto.setOrderStatus(order.getStatus());
+
         return dto;
+    }
+
+    @Override
+    public boolean isTicketOwner(Integer ticketId, Integer userId) {
+        QrCode qrCode = qrCodeMapper.selectById(ticketId);
+        if (qrCode == null) {
+            throw new BusinessException(ErrorCode.TICKET_NOT_FOUND);
+        }
+
+        Long count = orderUserMapper.selectCount(
+            new LambdaQueryWrapper<com.example.demo.entity.OrderUser>()
+                .eq(com.example.demo.entity.OrderUser::getOrderId, qrCode.getOrderId())
+                .eq(com.example.demo.entity.OrderUser::getUserId, userId)
+        );
+        return count != null && count > 0;
     }
     
     /**

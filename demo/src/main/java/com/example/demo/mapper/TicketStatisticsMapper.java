@@ -23,11 +23,11 @@ public interface TicketStatisticsMapper {
             "  (SELECT IFNULL(SUM(of2.quantity), 0) FROM `order` o " +
             "   JOIN order_fare of2 ON o.id = of2.order_id " +
             "   JOIN fare f2 ON of2.fare_id = f2.id " +
-            "   WHERE f2.venue_id = c.id AND o.status = 4) AS checkedTickets, " +
+            "   WHERE f2.venue_id = c.id AND o.status = 6) AS checkedTickets, " +
             "  (SELECT IFNULL(SUM(o.amount), 0) FROM `order` o " +
             "   JOIN order_fare of3 ON o.id = of3.order_id " +
             "   JOIN fare f3 ON of3.fare_id = f3.id " +
-            "   WHERE f3.venue_id = c.id AND o.status IN (1, 4)) AS totalSales " +
+            "   WHERE f3.venue_id = c.id AND o.status IN (1, 6)) AS totalSales " +
             "FROM concert c " +
             "JOIN fare f ON c.id = f.venue_id " +
             "<where>" +

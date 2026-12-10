@@ -71,13 +71,23 @@ public class AlipayConfig {
     
     @Value("${alipay.alipay-root-cert-path:}")
     private String alipayRootCertPath;
-    
+
+    // 解析后的实际文件路径（classpath 证书会被复制到临时文件）
+    private String resolvedAppCertPath;
+    private String resolvedAlipayPublicCertPath;
+    private String resolvedAlipayRootCertPath;
+
     @Bean
     public AlipayClient alipayClient() {
         // 解析证书路径：支持本机文件路径、相对路径以及 classpath:certs/xxx.crt
         String appCert = resolveCertPath(appCertPath, "应用公钥证书");
         String alipayPublicCert = resolveCertPath(alipayPublicCertPath, "支付宝公钥证书");
         String alipayRootCert = resolveCertPath(alipayRootCertPath, "支付宝根证书");
+
+        // 记录解析后的路径，供回调验签等场景使用
+        this.resolvedAppCertPath = appCert;
+        this.resolvedAlipayPublicCertPath = alipayPublicCert;
+        this.resolvedAlipayRootCertPath = alipayRootCert;
 
         // 三张证书都能找到时才使用证书模式
         if (isNotBlank(appCert) && isNotBlank(alipayPublicCert) && isNotBlank(alipayRootCert)) {
@@ -229,15 +239,15 @@ public class AlipayConfig {
     }
     
     public String getAlipayPublicCertPath() {
-        return alipayPublicCertPath;
+        return isNotBlank(resolvedAlipayPublicCertPath) ? resolvedAlipayPublicCertPath : alipayPublicCertPath;
     }
 
     public String getAlipayRootCertPath() {
-        return alipayRootCertPath;
+        return isNotBlank(resolvedAlipayRootCertPath) ? resolvedAlipayRootCertPath : alipayRootCertPath;
     }
-    
+
     public String getAppCertPath() {
-        return appCertPath;
+        return isNotBlank(resolvedAppCertPath) ? resolvedAppCertPath : appCertPath;
     }
     
     private static boolean isNotBlank(String s) {

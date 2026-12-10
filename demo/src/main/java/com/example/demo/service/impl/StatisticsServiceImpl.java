@@ -65,9 +65,10 @@ public class StatisticsServiceImpl implements StatisticsService {
             
             // 统计各状态订单数量
             long totalOrders = orders.size();
-            long paidOrders = orders.stream().filter(o -> o.getStatus() == 1).count();
+            // 已支付/已核销都算有效订单；3-退款中, 4-已退款, 5-退款失败计入退款
+            long paidOrders = orders.stream().filter(o -> o.getStatus() == 1 || o.getStatus() == 6).count();
             long cancelledOrders = orders.stream().filter(o -> o.getStatus() == 2).count();
-            long refundedOrders = orders.stream().filter(o -> o.getStatus() == 3).count();
+            long refundedOrders = orders.stream().filter(o -> o.getStatus() == 3 || o.getStatus() == 4 || o.getStatus() == 5).count();
             
             result.put("totalOrders", totalOrders);
             result.put("paidOrders", paidOrders);
@@ -105,7 +106,7 @@ public class StatisticsServiceImpl implements StatisticsService {
             // 这里假设只要支付过的都算历史收入，或者只算净收入
             // 简单起见，只统计当前状态为1的
             LambdaQueryWrapper<Order> paidOrderWrapper = new LambdaQueryWrapper<>();
-            paidOrderWrapper.eq(Order::getStatus, 1); // 1-已支付
+            paidOrderWrapper.in(Order::getStatus, 1, 6); // 1-已支付，6-已核销
             List<Order> paidOrders = orderMapper.selectList(paidOrderWrapper);
             BigDecimal revenue = paidOrders.stream()
                 .map(Order::getAmount)
@@ -143,7 +144,7 @@ public class StatisticsServiceImpl implements StatisticsService {
             // 查询时间范围内已支付的订单
             LambdaQueryWrapper<Order> wrapper = new LambdaQueryWrapper<>();
             wrapper.between(Order::getCreateTime, startTime, endTime)
-                   .eq(Order::getStatus, 1); // 1-已支付
+                   .in(Order::getStatus, 1, 6); // 1-已支付，6-已核销
             List<Order> paidOrders = orderMapper.selectList(wrapper);
             
             // 计算总销售额

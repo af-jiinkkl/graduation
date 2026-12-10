@@ -1,15 +1,22 @@
 package com.example.demo.service.impl;
 
+import com.alipay.api.AlipayApiException;
+import com.alipay.api.AlipayClient;
+import com.alipay.api.domain.AlipayTradeRefundModel;
+import com.alipay.api.request.AlipayTradeRefundRequest;
+import com.alipay.api.response.AlipayTradeRefundResponse;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.common.ErrorCode;
 import com.example.demo.entity.*;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.mapper.*;
 import com.example.demo.service.RefundService;
+import com.example.demo.service.StockService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +31,15 @@ import java.util.List;
  */
 @Service
 public class RefundServiceImpl implements RefundService {
-    
+
+    private static final Logger logger = LoggerFactory.getLogger(RefundServiceImpl.class);
+
+    @Autowired
+    private AlipayClient alipayClient;
+
+    @Autowired
+    private StockService stockService;
+
     @Autowired
     private OrderMapper orderMapper;
     
@@ -89,23 +104,39 @@ public class RefundServiceImpl implements RefundService {
         if (order.getStatus() != 3) {
             throw new BusinessException(ErrorCode.REFUND_STATUS_ERROR);
         }
-        
-        // 更新订单状态为已退款
+
+        // 1. 调用支付宝退款接口，成功后才修改订单状态（失败则保持"退款中"）
+        try {
+            AlipayTradeRefundRequest refundRequest = new AlipayTradeRefundRequest();
+            AlipayTradeRefundModel refundModel = new AlipayTradeRefundModel();
+            refundModel.setOutTradeNo(order.getOrderNo());
+            refundModel.setRefundAmount(order.getAmount().toPlainString());
+            refundModel.setRefundReason(remark != null && !remark.trim().isEmpty() ? remark : "用户申请退款");
+            refundRequest.setBizModel(refundModel);
+
+            AlipayTradeRefundResponse refundResponse = alipayClient.execute(refundRequest);
+            if (!refundResponse.isSuccess()) {
+                String message = refundResponse.getSubMsg() != null ? refundResponse.getSubMsg() : refundResponse.getMsg();
+                logger.error("支付宝退款失败，订单号: {}, code: {}, msg: {}", order.getOrderNo(), refundResponse.getCode(), message);
+                throw new BusinessException(ErrorCode.REFUND_FAILED.getCode(), "支付宝退款失败: " + message);
+            }
+            logger.info("支付宝退款成功，订单号: {}, 退款金额: {}", order.getOrderNo(), order.getAmount());
+        } catch (AlipayApiException e) {
+            logger.error("调用支付宝退款接口异常，订单号: {}", order.getOrderNo(), e);
+            throw new BusinessException(ErrorCode.REFUND_FAILED);
+        }
+
+        // 2. 更新订单状态为已退款
         order.setStatus(4); // 4-已退款
         order.setUpdateTime(LocalDateTime.now());
         orderMapper.updateById(order);
-        
-        // 恢复库存 (审核通过，释放库存)
+
+        // 3. 恢复库存（同时恢复 Redis 缓存与 MySQL，避免库存不一致）
         List<OrderFare> orderFares = orderFareMapper.selectList(
             new LambdaQueryWrapper<OrderFare>().eq(OrderFare::getOrderId, orderId)
         );
         for (OrderFare orderFare : orderFares) {
-            Fare fare = fareMapper.selectById(orderFare.getFareId());
-            if (fare != null) {
-                fare.setAvailableInventory(fare.getAvailableInventory() + orderFare.getQuantity());
-                fare.setSoldQuantity(fare.getSoldQuantity() - orderFare.getQuantity());
-                fareMapper.updateById(fare);
-            }
+            stockService.restoreStock(orderFare.getFareId(), orderFare.getQuantity());
         }
         
         // 发送退款成功消息

@@ -3,8 +3,11 @@ package com.example.demo.service.impl;
 import com.alipay.api.AlipayApiException;
 import com.alipay.api.AlipayClient;
 import com.alipay.api.domain.AlipayTradePagePayModel;
+import com.alipay.api.domain.AlipayTradeQueryModel;
 import com.alipay.api.internal.util.AlipaySignature;
 import com.alipay.api.request.AlipayTradePagePayRequest;
+import com.alipay.api.request.AlipayTradeQueryRequest;
+import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.common.ErrorCode;
 import com.example.demo.config.AlipayConfig;
@@ -16,6 +19,7 @@ import com.example.demo.mapper.ConcertMapper;
 import com.example.demo.mapper.FareMapper;
 import com.example.demo.mapper.OrderMapper;
 import com.example.demo.mapper.OrderUserMapper;
+import com.example.demo.service.AsyncTicketService;
 import com.example.demo.service.ETicketService;
 import com.example.demo.service.PaymentService;
 import com.example.demo.service.StockService;
@@ -23,7 +27,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,6 +58,9 @@ public class PaymentServiceImpl implements PaymentService {
     
     @Autowired
     private ETicketService eTicketService;
+
+    @Autowired
+    private AsyncTicketService asyncTicketService;
     
     private static final String ORDER_TIMEOUT_KEY = "order:timeout:";
     
@@ -135,15 +141,10 @@ public class PaymentServiceImpl implements PaymentService {
                 );
             }
             
-            // TODO: 暂时忽略验签失败，方便调试（沙箱环境验签经常出问题）
-            // if (!signVerified) {
-            //    logger.error("支付回调签名验证失败");
-            //    throw new BusinessException(ErrorCode.PAYMENT_SIGNATURE_INVALID);
-            // }
+            // 验签失败时拒绝处理，防止伪造支付回调
             if (!signVerified) {
-                 logger.warn("支付回调签名验证失败，但在开发模式下继续处理。Params: {}", params);
-                 // 强制设为 true，放行后续逻辑
-                 signVerified = true;
+                logger.error("支付回调签名验证失败，拒绝处理，参数: {}", params);
+                throw new BusinessException(ErrorCode.PAYMENT_SIGNATURE_INVALID);
             }
             
             // 获取回调参数
@@ -179,7 +180,7 @@ public class PaymentServiceImpl implements PaymentService {
                     logger.info("订单支付成功，订单ID: {}, 订单号: {}", order.getId(), outTradeNo);
                     
                     // 异步生成电子票
-                    generateETicketAsync(order.getId());
+                    asyncTicketService.generateTicketAsync(order.getId());
                 }
             }
         } catch (AlipayApiException e) {
@@ -193,22 +194,28 @@ public class PaymentServiceImpl implements PaymentService {
     }
     
     /**
-     * 异步生成电子票
-     * 
-     * @param orderId 订单ID
+     * 向支付宝查询交易是否已支付（用于前端同步回调，防止伪造参数）
      */
-    @Async("taskExecutor")
-    public void generateETicketAsync(Integer orderId) {
+    private boolean isTradePaidInAlipay(String outTradeNo) {
         try {
-            logger.info("开始异步生成电子票，订单ID: {}", orderId);
-            eTicketService.generateETicket(orderId);
-            logger.info("异步生成电子票成功，订单ID: {}", orderId);
-        } catch (Exception e) {
-            logger.error("异步生成电子票失败，订单ID: {}", orderId, e);
-            // 不抛出异常，避免影响支付流程
+            AlipayTradeQueryRequest request = new AlipayTradeQueryRequest();
+            AlipayTradeQueryModel model = new AlipayTradeQueryModel();
+            model.setOutTradeNo(outTradeNo);
+            request.setBizModel(model);
+
+            AlipayTradeQueryResponse response = alipayClient.execute(request);
+            if (response.isSuccess()) {
+                String tradeStatus = response.getTradeStatus();
+                return "TRADE_SUCCESS".equals(tradeStatus) || "TRADE_FINISHED".equals(tradeStatus);
+            }
+            logger.warn("查询支付宝交易状态失败，订单号: {}, code: {}, msg: {}",
+                outTradeNo, response.getCode(), response.getSubMsg());
+        } catch (AlipayApiException e) {
+            logger.error("查询支付宝交易状态异常，订单号: {}", outTradeNo, e);
         }
+        return false;
     }
-    
+
     @Autowired
     private StockService stockService;
     
@@ -320,20 +327,29 @@ public class PaymentServiceImpl implements PaymentService {
             return;
         }
         
-        // 处理支付成功
-        if (order.getStatus() == 0) { // 只更新待支付的订单
-            order.setStatus(1); // 1-支付成功
-            order.setUpdateTime(LocalDateTime.now());
-            orderMapper.updateById(order);
-            
-            // 删除 Redis 超时键
-            String timeoutKey = ORDER_TIMEOUT_KEY + order.getId();
-            redisTemplate.delete(timeoutKey);
-            
-            logger.info("前端同步回调触发：订单支付成功，订单ID: {}, 订单号: {}", order.getId(), outTradeNo);
-            
-            // 异步生成电子票
-            generateETicketAsync(order.getId());
+        // 只处理待支付的订单
+        if (order.getStatus() != 0) {
+            logger.info("前端同步回调忽略：订单状态不是待支付，订单ID: {}, 状态: {}", order.getId(), order.getStatus());
+            return;
         }
+
+        // 必须向支付宝确认交易确实已支付，避免伪造 out_trade_no 直接改订单状态
+        if (!isTradePaidInAlipay(outTradeNo)) {
+            logger.warn("前端同步回调忽略：支付宝交易未支付或查询失败，订单号: {}", outTradeNo);
+            return;
+        }
+
+        order.setStatus(1); // 1-支付成功
+        order.setUpdateTime(LocalDateTime.now());
+        orderMapper.updateById(order);
+
+        // 删除 Redis 超时键
+        String timeoutKey = ORDER_TIMEOUT_KEY + order.getId();
+        redisTemplate.delete(timeoutKey);
+
+        logger.info("前端同步回调触发：订单支付成功，订单ID: {}, 订单号: {}", order.getId(), outTradeNo);
+
+        // 异步生成电子票
+        asyncTicketService.generateTicketAsync(order.getId());
     }
 }

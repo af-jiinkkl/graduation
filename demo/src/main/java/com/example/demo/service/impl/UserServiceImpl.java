@@ -8,6 +8,7 @@ import com.example.demo.entity.User;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.mapper.UserMapper;
 import com.example.demo.service.UserService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +20,23 @@ import java.util.List;
  */
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
-    
+
+    private static final BCryptPasswordEncoder PASSWORD_ENCODER = new BCryptPasswordEncoder();
+    private static final String BCRYPT_PREFIX = "$2";
+
+    /**
+     * 校验密码：支持 BCrypt 密文，同时兼容历史明文密码
+     */
+    private boolean matchesPassword(String rawPassword, String storedPassword) {
+        if (rawPassword == null || storedPassword == null) {
+            return false;
+        }
+        if (storedPassword.startsWith(BCRYPT_PREFIX)) {
+            return PASSWORD_ENCODER.matches(rawPassword, storedPassword);
+        }
+        return rawPassword.equals(storedPassword);
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public User register(String account, String password, String mobile, String email) {
@@ -33,7 +50,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         
         User user = new User();
         user.setAccount(account);
-        user.setPassword(password);
+        user.setPassword(PASSWORD_ENCODER.encode(password));
         user.setMobile(mobile);
         user.setEmail(email);
         user.setStatus(1);
@@ -55,11 +72,23 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (user == null) {
             throw new BusinessException(ErrorCode.USER_NOT_FOUND);
         }
-        
-        if (!password.equals(user.getPassword())) {
+
+        // 禁用账号不允许登录
+        if (user.getStatus() == null || user.getStatus() != 1) {
+            throw new BusinessException(ErrorCode.USER_DISABLED);
+        }
+
+        if (!matchesPassword(password, user.getPassword())) {
             throw new BusinessException(ErrorCode.PASSWORD_ERROR);
         }
-        
+
+        // 历史明文密码首次登录时自动升级为 BCrypt
+        if (user.getPassword() != null && !user.getPassword().startsWith(BCRYPT_PREFIX)) {
+            user.setPassword(PASSWORD_ENCODER.encode(password));
+            user.setUpdateTime(LocalDateTime.now());
+            this.updateById(user);
+        }
+
         StpUtil.login(user.getId());
         return StpUtil.getTokenValue();
     }
@@ -130,11 +159,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException(ErrorCode.USER_NOT_FOUND);
         }
         
-        if (!oldPassword.equals(user.getPassword())) {
+        if (!matchesPassword(oldPassword, user.getPassword())) {
             throw new BusinessException(ErrorCode.OLD_PASSWORD_ERROR);
         }
-        
-        user.setPassword(newPassword);
+
+        user.setPassword(PASSWORD_ENCODER.encode(newPassword));
         user.setUpdateTime(LocalDateTime.now());
         this.updateById(user);
     }
