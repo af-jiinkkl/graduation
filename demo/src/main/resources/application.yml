@@ -1,0 +1,131 @@
+spring:
+  application:
+    name: concert-ticket-system
+
+  # 本地敏感配置：数据库密码、支付宝私钥、天气 Key 等放在 application-local.yml，
+  # 该文件已被 .gitignore 忽略、不会提交到仓库；文件不存在时自动忽略（使用环境变量或默认值）
+  config:
+    import: optional:classpath:application-local.yml
+
+  # Spring MVC 配置
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 20MB
+  
+  # 数据源配置
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/graduation?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    # 密码等敏感配置见 application-local.yml（不入库），也可用环境变量 DB_PASSWORD
+    password: ${DB_PASSWORD:}
+    hikari:
+      minimum-idle: 10
+      maximum-pool-size: 50
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+  
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 50
+          max-idle: 20
+          min-idle: 10
+          max-wait: 3000ms
+
+# MyBatis Plus 配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+# SA-Token 配置
+sa-token:
+  token-name: Authorization
+  # token有效期，单位s 默认30天，这里改为 7200秒（2小时）以符合安全要求
+  timeout: 7200
+  # token临时有效期 (指定时间内无操作就过期)，单位: 秒。这里设置为 7200秒（2小时），在2小时内有操作会自动续期（自动刷新）
+  active-timeout: 7200
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: false
+
+# 服务器配置
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api/v1
+
+# 支付宝沙箱配置
+alipay:
+  app-id: 9021000158600318
+  # 私钥等敏感配置见 application-local.yml（不入库），也可用环境变量 ALIPAY_PRIVATE_KEY
+  private-key: ${ALIPAY_PRIVATE_KEY:}
+  public-key: 需要从支付宝开放平台获取支付宝公钥
+  gateway-url: https://openapi-sandbox.dl.alipaydev.com/gateway.do
+  format: json
+  charset: UTF-8
+  sign-type: RSA2
+  notify-url: https://shangtengfei.nat100.top/api/v1/payments/callback/alipay
+  return-url: https://localhost:3000/payment/success
+  # 新增：开放平台 WebSocket 服务主机（若使用开放消息）
+  websocket-host: openchannel-sandbox.dl.alipaydev.com
+  # 新增：授权回调地址（若接入 OAuth2.0）
+  auth-callback-url: http://localhost:8080/api/v1/auth/callback
+  # 可选：接口内容加密（如需启用 AES 内容加密）
+  encrypt-type: 'AES'   # AES 或空
+  encrypt-key: ${ALIPAY_ENCRYPT_KEY:}    # 32位AES密钥，见 application-local.yml
+  # 证书模式：证书文件已放在 src/main/resources/certs 下，随项目打包，不再依赖本机绝对路径
+  # 如需换成其它证书，可直接填写本机绝对路径，或使用 classpath: 前缀
+  app-cert-path: classpath:certs/appPublicCert.crt              # 应用公钥证书（appCertPublicKey_xxx.crt）
+  alipay-public-cert-path: classpath:certs/alipayPublicCert.crt # 支付宝公钥证书（alipayCertPublicKey_xxx.crt）
+  alipay-root-cert-path: classpath:certs/alipayRootCert.crt     # 支付宝根证书（alipayRootCert.crt）
+
+# 和风天气配置
+weather:
+  # Key 见 application-local.yml（不入库），也可用环境变量 WEATHER_API_KEY
+  api-key: ${WEATHER_API_KEY:}
+  api-url: https://kj2vhe62j6.re.qweatherapi.com/v7
+
+# 异步任务线程池配置
+async:
+  core-pool-size: 10
+  max-pool-size: 50
+  queue-capacity: 200
+  thread-name-prefix: async-
+
+# 文件上传配置
+# upload-dir 默认仍是本机的 D:/uploads（已有历史图片在这里），换电脑时可用环境变量 FILE_UPLOAD_DIR 覆盖
+file:
+  upload-dir: ${FILE_UPLOAD_DIR:D:/uploads}
+  max-size: 10MB
+
+# Swagger 配置
+springfox:
+  documentation:
+    swagger-ui:
+      enabled: true
+    enabled: true

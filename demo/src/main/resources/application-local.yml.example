@@ -1,0 +1,16 @@
+# 本地敏感配置模板
+# 使用方法：复制本文件为同目录下的 application-local.yml，并填入真实值。
+# application-local.yml 已被 .gitignore 忽略，不会提交到仓库。
+spring:
+  datasource:
+    password: 你的数据库密码
+
+alipay:
+  # 支付宝开放平台应用私钥（沙箱或正式环境）
+  private-key: 你的支付宝应用私钥
+  # 接口内容加密的 AES 密钥（不需要可留空）
+  encrypt-key: 你的AES密钥
+
+weather:
+  # 和风天气 API Key
+  api-key: 你的和风天气Key

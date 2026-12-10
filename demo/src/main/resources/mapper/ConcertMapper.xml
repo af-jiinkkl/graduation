@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.mapper.ConcertMapper">
+
+    <select id="selectPopularConcerts" resultType="com.example.demo.entity.Concert">
+        SELECT 
+            c.*
+        FROM concert c
+        LEFT JOIN fare f ON f.venue_id = c.id
+        LEFT JOIN order_fare of2 ON of2.fare_id = f.id
+        LEFT JOIN `order` o ON o.id = of2.order_id AND o.status = 1
+        WHERE c.status = 1
+        GROUP BY c.id
+        ORDER BY SUM(IFNULL(of2.quantity, 0)) DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>
