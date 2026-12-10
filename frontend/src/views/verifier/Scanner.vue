@@ -247,14 +247,14 @@ const closeResultAndResume = () => {
 <style scoped>
 .scanner-layout {
   min-height: 100vh;
-  background-color: #f5f7fa;
+  background-color: var(--haze);
   display: flex;
   flex-direction: column;
 }
 
 .nav-header {
   height: 50px;
-  background-color: #409EFF;
+  background-color: var(--spotlight);
   color: white;
   display: flex;
   justify-content: space-between;
@@ -296,13 +296,13 @@ const closeResultAndResume = () => {
   border-radius: 8px;
   margin-bottom: 20px;
   font-size: 14px;
-  color: #606266;
+  color: var(--text);
   text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .highlight {
-  color: #409EFF;
+  color: var(--spotlight);
   font-weight: bold;
 }
 
@@ -326,9 +326,9 @@ const closeResultAndResume = () => {
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
-  background-color: #fef0f0;
+  background-color: rgba(226, 84, 63, 0.08);
   border-radius: 8px;
-  color: #f56c6c;
+  color: var(--el-color-danger);
   text-align: center;
 }
 
@@ -345,14 +345,14 @@ const closeResultAndResume = () => {
 .camera-error .small {
   font-size: 12px;
   font-weight: normal;
-  color: #909399;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
 .scan-tip {
   text-align: center;
   margin-top: 15px;
-  color: #909399;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -390,7 +390,7 @@ const closeResultAndResume = () => {
   font-size: 20px;
   font-weight: bold;
   margin: 0 0 10px 0;
-  color: #303133;
+  color: var(--text-strong);
 }
 
 .success .result-title {
@@ -416,7 +416,7 @@ const closeResultAndResume = () => {
   display: none;
 }
 #reader__dashboard_section_csr button {
-  background-color: #409EFF;
+  background-color: var(--spotlight);
   color: white;
   border: none;
   padding: 8px 16px;

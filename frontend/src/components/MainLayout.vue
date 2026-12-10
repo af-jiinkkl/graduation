@@ -1,58 +1,62 @@
 <template>
-  <div class="main-layout">
-    <el-container>
-      <el-header class="header sticky-header">
-        <div class="header-content">
-          <div class="logo" @click="$router.push('/')">
-            <el-icon><Tickets /></el-icon>
-            <span>演唱会票务系统</span>
-          </div>
-          <el-menu
-            mode="horizontal"
-            :default-active="activeMenu"
-            class="nav-menu"
-            @select="handleMenuSelect"
-          >
-            <el-menu-item index="/">首页</el-menu-item>
-            <el-menu-item index="/concerts">演唱会</el-menu-item>
-            <el-menu-item v-if="isLoggedIn" index="/orders">我的订单</el-menu-item>
-            <el-menu-item v-if="isLoggedIn" index="/tickets">电子票</el-menu-item>
-            <el-menu-item v-if="isLoggedIn" index="/messages">消息</el-menu-item>
-          </el-menu>
-          <div class="user-actions">
-            <template v-if="isLoggedIn">
-              <el-dropdown @command="handleUserCommand">
-                <span class="user-info">
-                  <el-avatar :size="26" :src="avatar || ''">
-                    <el-icon v-if="!avatar"><User /></el-icon>
-                  </el-avatar>
-                  <span>{{ username }}</span>
-                </span>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-                    <el-dropdown-item v-if="role === '1'" command="admin">进入后台</el-dropdown-item>
-                    <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-            </template>
-            <template v-else>
-              <el-button type="primary" @click="$router.push('/login')">登录</el-button>
-              <el-button @click="$router.push('/register')">注册</el-button>
-            </template>
-          </div>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" @click="go('/')">
+          <span class="brand-mark"><el-icon><Tickets /></el-icon></span>
+          <span class="brand-name">现场票务</span>
+        </a>
+
+        <nav class="site-nav">
+          <a
+            v-for="item in navItems"
+            :key="item.path"
+            class="nav-link"
+            :class="{ active: isActive(item.path) }"
+            @click="go(item.path)"
+          >{{ item.label }}</a>
+        </nav>
+
+        <div class="user-actions">
+          <template v-if="isLoggedIn">
+            <el-dropdown @command="handleUserCommand">
+              <span class="user-info">
+                <el-avatar :size="30" :src="avatar || ''" class="user-avatar">
+                  <el-icon v-if="!avatar"><User /></el-icon>
+                </el-avatar>
+                <span class="user-name">{{ username }}</span>
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="profile">个人中心</el-dropdown-item>
+                  <el-dropdown-item v-if="role === '1'" command="admin">进入后台</el-dropdown-item>
+                  <el-dropdown-item v-if="role === '3'" command="verifier">核销工作台</el-dropdown-item>
+                  <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </template>
+          <template v-else>
+            <el-button class="ghost-button" @click="$router.push('/register')">注册</el-button>
+            <el-button type="primary" @click="$router.push('/login')">登录</el-button>
+          </template>
         </div>
-      </el-header>
-      <el-main class="main-content">
-        <slot />
-      </el-main>
-      <el-footer class="footer">
-        <div class="footer-content">
-          <p>&copy; 2024 演唱会票务管理系统. All rights reserved.</p>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark small"><el-icon><Tickets /></el-icon></span>
+          <span>现场票务</span>
         </div>
-      </el-footer>
-    </el-container>
+        <p>&copy; {{ year }} 演唱会票务管理系统 · 把夜晚留给现场</p>
+      </div>
+    </footer>
   </div>
 </template>
 
@@ -70,8 +74,33 @@ const username = ref('')
 const avatar = ref('')
 const isLoggedIn = computed(() => !!localStorage.getItem('token'))
 const role = computed(() => localStorage.getItem('role'))
+const year = new Date().getFullYear()
 
-const activeMenu = computed(() => route.path)
+const navItems = computed(() => {
+  const items = [
+    { label: '首页', path: '/' },
+    { label: '全部演出', path: '/concerts' }
+  ]
+  if (isLoggedIn.value) {
+    items.push(
+      { label: '我的订单', path: '/orders' },
+      { label: '电子票', path: '/tickets' },
+      { label: '消息', path: '/messages' }
+    )
+  }
+  return items
+})
+
+const isActive = (path) => {
+  if (path === '/') {
+    return route.path === '/'
+  }
+  return route.path === path || route.path.startsWith(path + '/')
+}
+
+const go = (path) => {
+  router.push(path)
+}
 
 onMounted(() => {
   const storedAccount = localStorage.getItem('account')
@@ -99,124 +128,287 @@ const loadUserProfile = async () => {
   }
 }
 
-const handleMenuSelect = (index) => {
-  router.push(index)
-}
-
 const handleUserCommand = (command) => {
   if (command === 'profile') {
     router.push('/profile')
   } else if (command === 'admin') {
     router.push('/admin/dashboard')
+  } else if (command === 'verifier') {
+    router.push('/verifier')
   } else if (command === 'logout') {
-    ElMessageBox.confirm(
-      '确定要退出登录吗？',
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning',
-      }
-    )
+    ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
       .then(() => {
         localStorage.clear()
         ElMessage.success('退出成功')
         router.push('/login')
       })
-      .catch(() => {
-      })
+      .catch(() => {})
   }
 }
 </script>
 
 <style scoped>
-.main-layout {
+.site-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-.header {
-  background-color: #fff;
-  border-bottom: 1px solid #dcdfe6;
-  padding: 0 20px;
-}
+/* ---------- 顶部导航 ---------- */
 
-.sticky-header {
+.site-header {
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: rgba(11, 8, 22, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.header-content {
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 107, 87, 0.65),
+    rgba(139, 92, 246, 0.65),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.header-inner {
   max-width: 1200px;
   margin: 0 auto;
-  height: 60px;
+  height: 72px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 26px;
 }
 
-.logo {
+.brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 20px;
-  font-weight: bold;
-  color: #409eff;
+  gap: 11px;
   cursor: pointer;
   user-select: none;
+  text-decoration: none;
+  flex-shrink: 0;
 }
 
-.logo .el-icon {
-  font-size: 24px;
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--spotlight), #ff9a6a);
+  box-shadow: 0 6px 18px rgba(255, 107, 87, 0.35);
+  font-size: 19px;
 }
 
-.nav-menu {
+.brand-mark.small {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.brand-name {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   flex: 1;
-  border: none;
-  margin: 0 40px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-link {
+  position: relative;
+  padding: 9px 15px;
+  border-radius: 999px;
+  color: rgba(245, 242, 255, 0.68);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-link.active {
+  color: #fff;
+  background: rgba(255, 107, 87, 0.16);
+}
+
+.nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--spotlight);
+  box-shadow: 0 0 10px rgba(255, 107, 87, 0.85);
 }
 
 .user-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .user-info {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 4px;
-  transition: background-color 0.3s;
+  padding: 5px 10px 5px 5px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.88);
+  transition: background-color 0.2s ease;
 }
 
 .user-info:hover {
-  background-color: #f5f7fa;
+  background: rgba(255, 255, 255, 0.08);
 }
 
-.main-content {
+.user-avatar {
+  border: 2px solid rgba(255, 107, 87, 0.55);
+  background: var(--midnight-soft);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ghost-button {
+  color: rgba(255, 255, 255, 0.85);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.ghost-button:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- 内容与页脚 ---------- */
+
+.site-main {
   flex: 1;
-  background: #f5f7fa;
-  padding: 24px;
+  padding: 32px 24px 64px;
+  background: transparent;
 }
 
-.footer {
-  background: #fff;
-  border-top: 1px solid #e4e7ed;
-  height: 60px;
+.site-footer {
+  background: var(--ink);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 26px 24px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
-.footer-content {
-  text-align: center;
-  color: #909399;
-  font-size: 14px;
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.footer-inner p {
+  color: rgba(245, 242, 255, 0.45);
+  font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  .header-inner {
+    height: 64px;
+    gap: 14px;
+    padding: 0 16px;
+  }
+
+  .nav-link {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .user-name {
+    display: none;
+  }
+
+  .site-main {
+    padding: 20px 16px 48px;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-name {
+    display: none;
+  }
+
+  .header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 16px 8px;
+    row-gap: 4px;
+  }
+
+  .site-nav {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0 -4px;
+  }
+
+  .nav-link.active::after {
+    bottom: -5px;
+  }
 }
 </style>

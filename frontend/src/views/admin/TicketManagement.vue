@@ -14,7 +14,7 @@
               @keyup.enter="fetchStatistics"
             />
             <el-button type="primary" @click="fetchStatistics">查询</el-button>
-            <el-button type="success" @click="handleExport">导出 Excel</el-button>
+            <el-button @click="handleExport">导出 Excel</el-button>
           </div>
         </div>
       </template>

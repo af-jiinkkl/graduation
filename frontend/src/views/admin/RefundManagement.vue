@@ -2,9 +2,9 @@
   <div class="refund-management">
     <el-card>
       <div class="header">
-        <h2>退订单处理</h2>
+        <h2>退款管理</h2>
         <div class="actions">
-          <el-button type="success" @click="handleExport">
+          <el-button @click="handleExport">
             导出 Excel
           </el-button>
         </div>

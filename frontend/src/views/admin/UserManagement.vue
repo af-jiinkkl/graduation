@@ -4,7 +4,7 @@
       <div class="header">
         <h2>用户管理</h2>
         <div class="actions">
-          <el-button type="success" @click="handleExport">
+          <el-button @click="handleExport">
             导出 Excel
           </el-button>
         </div>

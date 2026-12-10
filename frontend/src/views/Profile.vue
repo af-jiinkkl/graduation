@@ -227,6 +227,6 @@ const getRoleText = (role) => {
 }
 
 .user-role {
-  color: #909399;
+  color: var(--text-muted);
 }
 </style>

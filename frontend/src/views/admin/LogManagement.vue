@@ -19,7 +19,7 @@
           style="margin-left: 10px"
         />
         <el-button type="primary" @click="fetchLogs" style="margin-left: 10px">查询</el-button>
-        <el-button type="success" @click="handleExport" style="margin-left: 10px">导出 Excel</el-button>
+        <el-button @click="handleExport" style="margin-left: 10px">导出 Excel</el-button>
       </div>
       
       <el-table :data="logs" style="width: 100%; margin-top: 20px" v-loading="loading">

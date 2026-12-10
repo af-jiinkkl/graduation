@@ -23,5 +23,16 @@ export default defineConfig({
         changeOrigin: true
       }
     }
+  },
+  // 本地预览构建产物（HTTP，便于截图检查）
+  preview: {
+    port: 4173,
+    https: false,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true
+      }
+    }
   }
 })

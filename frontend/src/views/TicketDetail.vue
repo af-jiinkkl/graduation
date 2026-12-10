@@ -157,7 +157,7 @@ const getStatusText = (ticket) => {
 
 .concert-title {
   font-size: 24px;
-  color: #303133;
+  color: var(--text-strong);
   margin: 0 0 20px 0;
 }
 
@@ -165,21 +165,21 @@ const getStatusText = (ticket) => {
   display: flex;
   align-items: center;
   margin-bottom: 15px;
-  color: #606266;
+  color: var(--text);
   font-size: 16px;
 }
 
 .info-item .el-icon {
   margin-right: 10px;
   font-size: 18px;
-  color: #909399;
+  color: var(--text-muted);
 }
 
 .sub-info {
   margin-top: -10px;
   padding-left: 28px;
   font-size: 14px;
-  color: #909399;
+  color: var(--text-muted);
 }
 
 .qrcode-section {
@@ -205,9 +205,9 @@ const getStatusText = (ticket) => {
   align-items: center;
   justify-content: center;
   padding: 40px;
-  background-color: #fef0f0;
+  background-color: rgba(226, 84, 63, 0.08);
   border-radius: 8px;
-  color: #f56c6c;
+  color: var(--el-color-danger);
 }
 
 .invalid-ticket p {
@@ -218,7 +218,7 @@ const getStatusText = (ticket) => {
 
 .qrcode-tip {
   margin: 15px 0 5px 0;
-  color: #303133;
+  color: var(--text-strong);
   font-weight: 500;
 }
 

@@ -172,14 +172,14 @@ const formatDate = (date) => {
 <style scoped>
 .verifier-layout {
   min-height: 100vh;
-  background-color: #f5f7fa;
+  background-color: var(--haze);
   display: flex;
   flex-direction: column;
 }
 
 .nav-header {
   height: 50px;
-  background-color: #409EFF;
+  background-color: var(--spotlight);
   color: white;
   display: flex;
   justify-content: space-between;
@@ -214,11 +214,11 @@ const formatDate = (date) => {
 
 .page-title {
   font-size: 16px;
-  color: #303133;
+  color: var(--text-strong);
   margin-bottom: 15px;
   font-weight: 500;
   padding-left: 5px;
-  border-left: 4px solid #409EFF;
+  border-left: 4px solid var(--spotlight);
 }
 
 .filter-section {
@@ -288,7 +288,7 @@ const formatDate = (date) => {
 .concert-info .name {
   margin: 0 0 8px 0;
   font-size: 15px;
-  color: #303133;
+  color: var(--text-strong);
   line-height: 1.4;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -301,7 +301,7 @@ const formatDate = (date) => {
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #909399;
+  color: var(--text-muted);
   margin-bottom: 4px;
 }
 

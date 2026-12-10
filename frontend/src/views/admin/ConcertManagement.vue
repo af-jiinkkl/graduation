@@ -4,7 +4,7 @@
       <div class="header">
         <h2>演唱会管理</h2>
         <div class="actions">
-          <el-button type="success" @click="handleExport">
+          <el-button @click="handleExport">
             导出 Excel
           </el-button>
           <el-button type="primary" @click="handleAdd">
@@ -29,7 +29,7 @@
         </el-table-column>
         <el-table-column label="售票时间" width="200">
            <template #default="{ row }">
-             <div style="font-size: 12px; color: #606266;">
+             <div style="font-size: 12px; color: var(--text);">
                <div>起: {{ formatDate(row.saleStartTime) || '未设置' }}</div>
                <div>止: {{ formatDate(row.saleEndTime) || '未设置' }}</div>
              </div>
@@ -159,10 +159,10 @@
           <div class="fare-setting">
             <!-- 标题行：仅显示一次 -->
             <div class="fare-header" v-if="form.fareList.length > 0">
-              <span style="width: 140px; color: #606266; font-size: 14px;">票档名称</span>
-              <span style="width: 160px; color: #606266; font-size: 14px;">价格(元)</span>
-              <span style="width: 140px; color: #606266; font-size: 14px;">总库存(张)</span>
-              <span style="flex: 1; color: #606266; font-size: 14px;">说明(可选)</span>
+              <span style="width: 140px; color: var(--text); font-size: 14px;">票档名称</span>
+              <span style="width: 160px; color: var(--text); font-size: 14px;">价格(元)</span>
+              <span style="width: 140px; color: var(--text); font-size: 14px;">总库存(张)</span>
+              <span style="flex: 1; color: var(--text); font-size: 14px;">说明(可选)</span>
               <span style="width: 32px"></span>
             </div>
 

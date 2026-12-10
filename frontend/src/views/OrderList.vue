@@ -277,7 +277,7 @@ const formatDate = (dateStr) => {
 
 .order-no {
   font-weight: bold;
-  color: #606266;
+  color: var(--text);
 }
 
 .order-content {
@@ -292,7 +292,7 @@ const formatDate = (dateStr) => {
 }
 
 .order-info p {
-  color: #909399;
+  color: var(--text-muted);
   margin-bottom: 8px;
 }
 
@@ -303,7 +303,7 @@ const formatDate = (dateStr) => {
 .order-price {
   font-size: 24px;
   font-weight: bold;
-  color: #f56c6c;
+  color: var(--spotlight);
   margin-bottom: 12px;
 }
 
@@ -316,5 +316,31 @@ const formatDate = (dateStr) => {
   display: flex;
   justify-content: center;
   margin-top: 24px;
+}
+
+@media (max-width: 720px) {
+  .filter-card :deep(.el-radio-group) {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .order-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .order-actions {
+    width: 100%;
+    text-align: left;
+  }
+
+  .action-buttons {
+    flex-wrap: wrap;
+  }
+
+  .action-buttons .el-button {
+    margin-left: 0;
+  }
 }
 </style>

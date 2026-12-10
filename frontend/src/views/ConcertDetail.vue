@@ -120,8 +120,9 @@
                 <el-input-number
                   v-model="quantity"
                   :min="1"
-                  :max="Math.min(selectedFare.availableInventory, 10)"
+                  :max="1"
                 />
+                <span class="quantity-hint">每人每场限购 1 张</span>
               </el-form-item>
               <el-form-item>
                 <el-button type="primary" size="large" @click="handlePurchase">
@@ -352,7 +353,7 @@ const formatDate = (dateStr) => {
 .header-info h1 {
   font-size: 32px;
   margin-bottom: 24px;
-  color: #303133;
+  color: var(--text-strong);
 }
 
 .info-item {
@@ -360,7 +361,7 @@ const formatDate = (dateStr) => {
   align-items: center;
   gap: 8px;
   font-size: 16px;
-  color: #606266;
+  color: var(--text);
   margin-bottom: 16px;
 }
 
@@ -373,29 +374,50 @@ const formatDate = (dateStr) => {
   display: flex;
   align-items: center;
   gap: 12px;
-  background-color: #f0f9eb;
-  color: #67c23a;
   padding: 8px 16px;
-  border-radius: 20px;
+  border-radius: 12px;
+  background: var(--haze);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
   font-weight: 500;
-  box-shadow: 0 2px 4px rgba(103, 194, 58, 0.1);
   cursor: default;
 }
 
 .weather-content .el-icon {
   font-size: 18px;
+  color: var(--spotlight);
+}
+
+.weather-text {
+  color: var(--text);
+}
+
+.weather-temp {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.weather-wind {
+  color: var(--text-muted);
+}
+
+.quantity-hint {
+  margin-left: 10px;
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .concert-description h3,
 .ticket-section h3 {
   font-size: 20px;
   margin-bottom: 16px;
-  color: #303133;
+  color: var(--text-strong);
 }
 
 .concert-description p {
   line-height: 1.8;
-  color: #606266;
+  color: var(--text);
 }
 
 .fare-list {
@@ -411,14 +433,15 @@ const formatDate = (dateStr) => {
 }
 
 .fare-card:hover:not(.soldout) {
-  border-color: #409eff;
+  border-color: var(--spotlight);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.2);
+  box-shadow: 0 8px 22px rgba(255, 107, 87, 0.16);
 }
 
 .fare-card.selected {
-  border-color: #409eff;
-  background-color: #ecf5ff;
+  border-color: var(--spotlight);
+  background: #fff5f2;
+  box-shadow: 0 8px 22px rgba(255, 107, 87, 0.16);
 }
 
 .fare-card.soldout {
@@ -429,28 +452,28 @@ const formatDate = (dateStr) => {
 .fare-info h4 {
   font-size: 18px;
   margin-bottom: 8px;
-  color: #303133;
+  color: var(--text-strong);
 }
 
 .fare-price {
   font-size: 24px;
   font-weight: bold;
-  color: #f56c6c;
+  color: var(--spotlight);
   margin-bottom: 8px;
 }
 
 .fare-stock {
-  color: #909399;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .soldout-text {
-  color: #f56c6c;
+  color: var(--el-color-danger);
   font-weight: bold;
 }
 
 .purchase-section {
-  background: #f5f7fa;
+  background: var(--haze);
   padding: 24px;
   border-radius: 8px;
 }
@@ -458,91 +481,21 @@ const formatDate = (dateStr) => {
 .venue-layout h3 {
   font-size: 20px;
   margin-bottom: 16px;
-  color: #303133;
+  color: var(--text-strong);
 }
-
-.weather-card {
-  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  border: 1px solid #7dd3fc;
-}
-
-.weather-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.weather-temp {
-  font-size: 28px;
-  font-weight: bold;
-  color: #0c4a6e;
-}
-
-.weather-text {
-  font-size: 18px;
-  color: #0369a1;
-  font-weight: 500;
-}
-
-.weather-icon {
-  color: #fbbf24;
-}
-
-.weather-details {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.weather-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-}
-
-.weather-item .label {
-  color: #64748b;
-}
-
-.weather-item .value {
-  color: #334155;
-  font-weight: 500;
-}
-
-.weather-tips {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.5);
-}
-
-.update-time {
-  font-size: 12px;
-  color: #64748b;
-}
-
 
 .layout-img {
   width: 100%;
   max-height: 600px;
   object-fit: contain;
   border-radius: 8px;
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--line);
 }
 
 .artist-section h3 {
   font-size: 20px;
   margin-bottom: 16px;
-  color: #303133;
+  color: var(--text-strong);
 }
 
 .artist-grid {
@@ -563,11 +516,48 @@ const formatDate = (dateStr) => {
   height: 120px;
   object-fit: cover;
   border-radius: 50%;
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--line);
 }
 
 .artist-name {
   font-size: 14px;
-  color: #303133;
+  color: var(--text-strong);
+}
+
+@media (max-width: 720px) {
+  .concert-detail {
+    padding: 12px;
+  }
+
+  .concert-header {
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .poster {
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    margin: 0 auto;
+  }
+
+  .header-info h1 {
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+
+  .info-item {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+
+  .purchase-section {
+    padding: 16px;
+  }
+
+  .purchase-section :deep(.el-form-item) {
+    margin-right: 0;
+  }
 }
 </style>

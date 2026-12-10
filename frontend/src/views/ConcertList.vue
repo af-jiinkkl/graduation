@@ -1,15 +1,21 @@
 <template>
   <MainLayout>
-    <div class="concert-list">
-      <el-card class="search-card">
-        <el-form :inline="true" :model="searchForm">
-          <el-form-item label="演唱会名称">
+    <div class="concert-list page-container">
+      <header class="list-head">
+        <h1>全部演出</h1>
+        <p v-if="total > 0">共 {{ total }} 场演出，挑一场去现场。</p>
+        <p v-else>按名称、城市或时间找到想看的演出。</p>
+      </header>
+
+      <section class="filter-bar">
+        <el-form :inline="true" :model="searchForm" class="filter-form">
+          <el-form-item label="演出名称">
             <el-input v-model="searchForm.name" placeholder="搜索演唱会" clearable />
           </el-form-item>
           <el-form-item label="城市">
-            <el-input v-model="searchForm.city" placeholder="城市" clearable />
+            <el-input v-model="searchForm.city" placeholder="输入城市" clearable />
           </el-form-item>
-          <el-form-item label="时间范围">
+          <el-form-item label="时间">
             <el-date-picker
               v-model="searchForm.dateRange"
               type="daterange"
@@ -18,41 +24,55 @@
               end-placeholder="结束日期"
             />
           </el-form-item>
-          <el-form-item>
+          <el-form-item class="filter-actions">
             <el-button type="primary" @click="handleSearch">搜索</el-button>
             <el-button @click="handleReset">重置</el-button>
           </el-form-item>
         </el-form>
-      </el-card>
+      </section>
 
-      <div class="concert-grid" v-loading="loading">
-        <el-card
-          v-for="concert in concerts"
-          :key="concert.id"
-          class="concert-card"
-          shadow="hover"
-          @click="goToDetail(concert.id)"
-        >
-          <img :src="concert.posterImageUrl || fallbackImg" class="concert-poster" @error="onImgError" />
-          <div class="concert-info">
-            <h3>{{ concert.name }}</h3>
-            <p class="time">
-              <el-icon><Calendar /></el-icon>
-              {{ formatDate(concert.date) }}
-            </p>
-            <p class="venue" v-if="concert.venueName">
-              <el-icon><Location /></el-icon>
-              {{ concert.venueName }} - {{ concert.venueAddress }}
-            </p>
-            <p class="artist" v-if="concert.artistNames && concert.artistNames.length">
-              <el-icon><User /></el-icon>
-              {{ concert.artistNames.join(', ') }}
-            </p>
-            <div class="concert-footer">
-              <el-tag :type="getStatusType(concert.status)">{{ getStatusText(concert.status) }}</el-tag>
+      <div v-loading="loading" class="grid-wrap">
+        <div v-if="concerts.length > 0" class="concert-grid">
+          <article
+            v-for="concert in concerts"
+            :key="concert.id"
+            class="concert-card"
+            @click="goToDetail(concert.id)"
+          >
+            <div class="poster">
+              <img
+                :src="concert.posterImageUrl || fallbackImg"
+                :alt="concert.name"
+                @error="onImgError"
+              />
+              <el-tag
+                class="poster-tag"
+                :type="getStatusType(concert.status)"
+                effect="dark"
+              >{{ getStatusText(concert.status) }}</el-tag>
             </div>
-          </div>
-        </el-card>
+            <div class="concert-info">
+              <h3 :title="concert.name">{{ concert.name }}</h3>
+              <p class="meta-line">
+                <el-icon><Calendar /></el-icon>
+                <span class="mono">{{ formatDate(concert.date) }}</span>
+              </p>
+              <p v-if="concert.venueName" class="meta-line" :title="concert.venueName">
+                <el-icon><Location /></el-icon>
+                <span>{{ concert.venueName }} · {{ concert.venueAddress }}</span>
+              </p>
+              <p
+                v-if="concert.artistNames && concert.artistNames.length"
+                class="meta-line"
+                :title="concert.artistNames.join(', ')"
+              >
+                <el-icon><User /></el-icon>
+                <span>{{ concert.artistNames.join(', ') }}</span>
+              </p>
+            </div>
+          </article>
+        </div>
+        <el-empty v-else description="还没有符合条件的演出，换个条件试试" />
       </div>
 
       <el-pagination
@@ -62,10 +82,9 @@
         :page-size="pageSize"
         :total="total"
         layout="total, prev, pager, next"
+        background
         @current-change="handlePageChange"
       />
-
-      <el-empty v-if="concerts.length === 0" description="暂无演唱会" />
     </div>
   </MainLayout>
 </template>
@@ -74,7 +93,6 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Location, Calendar, User } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
 import MainLayout from '../components/MainLayout.vue'
 import request from '../utils/request'
 
@@ -110,29 +128,27 @@ const loadConcerts = async () => {
       page: currentPage.value,
       size: pageSize.value
     }
-    
+
     if (searchForm.value.name) {
       params.name = searchForm.value.name
     }
-    
+
     if (searchForm.value.city) {
       params.city = searchForm.value.city
     }
-    
+
     if (searchForm.value.dateRange && searchForm.value.dateRange.length === 2) {
       params.startDate = searchForm.value.dateRange[0].toISOString().slice(0, 19).replace('T', ' ')
       params.endDate = searchForm.value.dateRange[1].toISOString().slice(0, 19).replace('T', ' ')
     }
-    
+
     const response = await request.get('/concerts', { params })
-    
-    // 响应拦截器已经处理了 code !== 200 的情况，这里直接使用 response.data
+
     const pageData = response.data
     concerts.value = pageData.records || []
     total.value = pageData.total || 0
   } catch (error) {
     console.error('加载演唱会列表失败:', error)
-    // 错误已经在响应拦截器中显示了，这里不需要再显示
   } finally {
     loading.value = false
   }
@@ -175,11 +191,11 @@ const formatDate = (dateStr) => {
 
 const getStatusType = (status) => {
   const statusMap = {
-    0: 'info',    // 待售票
-    1: 'success', // 售票中
-    2: 'warning', // 票已售罄
-    3: 'info',    // 演出结束
-    4: 'danger'   // 已取消
+    0: 'info',
+    1: 'success',
+    2: 'warning',
+    3: 'info',
+    4: 'danger'
   }
   return statusMap[status] || 'info'
 }
@@ -197,74 +213,155 @@ const getStatusText = (status) => {
 </script>
 
 <style scoped>
-.concert-list {
-  max-width: 1200px;
-  margin: 0 auto;
+.list-head {
+  margin-bottom: 26px;
 }
 
-.search-card {
-  margin-bottom: 24px;
+.list-head h1 {
+  margin: 0 0 8px;
+  color: var(--text-strong);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.list-head p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.filter-bar {
+  margin-bottom: 28px;
+  padding: 20px 24px 4px;
+  background: var(--paper);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.filter-form :deep(.el-form-item) {
+  margin-right: 20px;
+}
+
+.filter-form :deep(.el-form-item__label) {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.filter-actions {
+  margin-left: auto;
+}
+
+.grid-wrap {
+  min-height: 200px;
 }
 
 .concert-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 24px;
 }
 
 .concert-card {
+  background: var(--paper);
+  border-radius: 18px;
+  overflow: hidden;
   cursor: pointer;
-  transition: transform 0.3s;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
 }
 
 .concert-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-card-hover);
 }
 
-.concert-poster {
+.poster {
+  position: relative;
+  overflow: hidden;
+}
+
+.poster img {
+  display: block;
   width: 100%;
-  height: 200px;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
-  border-radius: 4px;
+  transition: transform 0.5s ease;
+}
+
+.concert-card:hover .poster img {
+  transform: scale(1.04);
+}
+
+.poster-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  backdrop-filter: blur(6px);
 }
 
 .concert-info {
-  padding: 16px 0;
+  padding: 16px 18px 18px;
 }
 
 .concert-info h3 {
-  font-size: 18px;
-  margin-bottom: 12px;
+  margin: 0 0 10px;
+  color: var(--text-strong);
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 5px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.meta-line .el-icon {
+  color: #b3a9c9;
+}
+
+.meta-line span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.concert-info p {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #606266;
-  font-size: 14px;
-  margin-bottom: 8px;
-}
-
-.concert-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 12px;
-}
-
-.price {
-  font-size: 20px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
 .pagination {
-  display: flex;
-  justify-content: center;
+  margin-top: 34px;
+}
+
+@media (max-width: 760px) {
+  .filter-bar {
+    padding: 16px 16px 0;
+  }
+
+  .filter-form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filter-actions {
+    margin-left: 0;
+  }
+
+  .concert-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+  }
+
+  .concert-info {
+    padding: 13px 14px 15px;
+  }
+
+  .concert-info h3 {
+    font-size: 15px;
+  }
 }
 </style>

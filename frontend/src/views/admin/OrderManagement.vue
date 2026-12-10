@@ -4,7 +4,7 @@
       <div class="header">
         <h2>订单管理</h2>
         <div class="actions">
-          <el-button type="success" @click="handleExport">
+          <el-button @click="handleExport">
             导出 Excel
           </el-button>
         </div>
@@ -17,12 +17,12 @@
         <el-table-column label="商品信息" show-overflow-tooltip>
           <template #default="{ row }">
             <div>{{ row.concertName }}</div>
-            <div style="font-size: 12px; color: #909399;">{{ row.fareName }} × {{ row.quantity }}</div>
+            <div style="font-size: 12px; color: var(--text-muted);">{{ row.fareName }} × {{ row.quantity }}</div>
           </template>
         </el-table-column>
         <el-table-column prop="amount" label="金额" width="120">
           <template #default="{ row }">
-            <span style="color: #f56c6c; font-weight: bold;">¥{{ row.amount }}</span>
+            <span style="color: var(--spotlight); font-weight: bold;">¥{{ row.amount }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="100">

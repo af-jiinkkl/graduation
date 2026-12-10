@@ -132,7 +132,7 @@ const formatDate = (dateStr) => {
 }
 
 .ticket-info p {
-  color: #606266;
+  color: var(--text);
   margin-bottom: 8px;
 }
 
@@ -155,14 +155,14 @@ const formatDate = (dateStr) => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background-color: #fef0f0;
-  border: 1px solid #fde2e2;
+  background-color: rgba(226, 84, 63, 0.08);
+  border: 1px solid rgba(226, 84, 63, 0.2);
   border-radius: 8px;
 }
 
 .qrcode-tip {
   margin-top: 12px;
-  color: #909399;
+  color: var(--text-muted);
   font-size: 14px;
 }
 </style>

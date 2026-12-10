@@ -56,7 +56,7 @@ public class WeatherService {
 
             // 构建请求URL
             // apiUrl 已经包含了 /v7，所以这里只需要拼接 /weather/now
-            String url = String.format("%s/weather/now?location=%s&key=%s", apiUrl, location, apiKey);
+            String url = String.format("%s/weather/now?location=%s&lang=zh&key=%s", apiUrl, location, apiKey);
             log.info("Requesting weather data from: {}", url);
 
             // 发送请求

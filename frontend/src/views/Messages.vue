@@ -161,7 +161,7 @@ const formatDate = (dateStr) => {
 }
 
 .message-item.unread {
-  background-color: #ecf5ff;
+  background: #fff5f2;
 }
 
 .message-header {
@@ -177,7 +177,7 @@ const formatDate = (dateStr) => {
 }
 
 .message-content {
-  color: #606266;
+  color: var(--text);
   line-height: 1.6;
 }
 

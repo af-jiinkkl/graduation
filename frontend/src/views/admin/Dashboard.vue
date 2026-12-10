@@ -1,136 +1,102 @@
 <template>
   <div class="dashboard">
-    <h2>数据概览</h2>
-    
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-icon venue">
-            <el-icon><OfficeBuilding /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.venues }}</div>
-            <div class="stat-label">场馆总数</div>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-icon artist">
-            <el-icon><User /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.artists }}</div>
-            <div class="stat-label">艺人总数</div>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-icon concert">
-            <el-icon><Tickets /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.concerts }}</div>
-            <div class="stat-label">演唱会总数</div>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-icon order">
-            <el-icon><Document /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.orders }}</div>
-            <div class="stat-label">订单总数</div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-    
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-icon user">
-            <el-icon><UserFilled /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.users }}</div>
-            <div class="stat-label">用户总数</div>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-icon refund">
-            <el-icon><RefreshLeft /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.refunds }}</div>
-            <div class="stat-label">待处理退款</div>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-icon revenue">
-            <el-icon><Money /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">¥{{ stats.revenue }}</div>
-            <div class="stat-label">总收入</div>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-icon today">
-            <el-icon><Calendar /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.todayOrders }}</div>
-            <div class="stat-label">今日订单</div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-    
-    <el-card class="quick-actions">
-      <h3>快捷操作</h3>
-      <el-row :gutter="20">
-        <el-col :span="6">
-          <el-button type="primary" @click="$router.push('/admin/concerts')" style="width: 100%">
-            <el-icon><Plus /></el-icon>
-            新增演唱会
-          </el-button>
-        </el-col>
-        <el-col :span="6">
-          <el-button type="success" @click="$router.push('/admin/venues')" style="width: 100%">
-            <el-icon><Plus /></el-icon>
-            新增场馆
-          </el-button>
-        </el-col>
-        <el-col :span="6">
-          <el-button type="warning" @click="$router.push('/admin/refunds')" style="width: 100%">
-            <el-icon><View /></el-icon>
-            查看退款
-          </el-button>
-        </el-col>
-        <el-col :span="6">
-          <el-button type="info" @click="$router.push('/admin/logs')" style="width: 100%">
-            <el-icon><View /></el-icon>
-            查看日志
-          </el-button>
-        </el-col>
-      </el-row>
-    </el-card>
+    <header class="page-head">
+      <div>
+        <h2>数据概览</h2>
+        <p>平台运营数据与待处理事项一览。</p>
+      </div>
+    </header>
+
+    <section class="stat-grid" v-loading="loading">
+      <article class="stat-card">
+        <span class="stat-icon tint-violet"><el-icon><OfficeBuilding /></el-icon></span>
+        <div class="stat-info">
+          <span class="stat-label">场馆总数</span>
+          <strong class="stat-value">{{ stats.venues }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon tint-coral"><el-icon><User /></el-icon></span>
+        <div class="stat-info">
+          <span class="stat-label">艺人总数</span>
+          <strong class="stat-value">{{ stats.artists }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon tint-gold"><el-icon><Tickets /></el-icon></span>
+        <div class="stat-info">
+          <span class="stat-label">演唱会总数</span>
+          <strong class="stat-value">{{ stats.concerts }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon tint-green"><el-icon><Document /></el-icon></span>
+        <div class="stat-info">
+          <span class="stat-label">订单总数</span>
+          <strong class="stat-value">{{ stats.orders }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon tint-violet"><el-icon><UserFilled /></el-icon></span>
+        <div class="stat-info">
+          <span class="stat-label">用户总数</span>
+          <strong class="stat-value">{{ stats.users }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon tint-coral"><el-icon><RefreshLeft /></el-icon></span>
+        <div class="stat-info">
+          <span class="stat-label">待处理退款</span>
+          <strong class="stat-value">{{ stats.refunds }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card highlight">
+        <span class="stat-icon tint-gold"><el-icon><Money /></el-icon></span>
+        <div class="stat-info">
+          <span class="stat-label">总收入</span>
+          <strong class="stat-value revenue">¥{{ stats.revenue }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon tint-green"><el-icon><Calendar /></el-icon></span>
+        <div class="stat-info">
+          <span class="stat-label">今日订单</span>
+          <strong class="stat-value">{{ stats.todayOrders }}</strong>
+        </div>
+      </article>
+    </section>
+
+    <section class="quick-actions">
+      <div class="section-head">
+        <h3>快捷操作</h3>
+        <span>常用入口</span>
+      </div>
+      <div class="action-grid">
+        <el-button type="primary" @click="$router.push('/admin/concerts')">
+          <el-icon><Plus /></el-icon>
+          新增演唱会
+        </el-button>
+        <el-button @click="$router.push('/admin/venues')">
+          <el-icon><Plus /></el-icon>
+          新增场馆
+        </el-button>
+        <el-button @click="$router.push('/admin/refunds')">
+          <el-icon><View /></el-icon>
+          查看退款
+        </el-button>
+        <el-button @click="$router.push('/admin/logs')">
+          <el-icon><View /></el-icon>
+          查看日志
+        </el-button>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -172,7 +138,7 @@ const loadDashboardStats = async () => {
   try {
     const response = await request.get('/statistics/overview')
     const data = response.data
-    
+
     stats.value = {
       venues: data.venues || 0,
       artists: data.artists || 0,
@@ -192,87 +158,169 @@ const loadDashboardStats = async () => {
 </script>
 
 <style scoped>
-.dashboard h2 {
-  margin-bottom: 20px;
-  color: #333;
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 22px;
 }
 
-.stats-row {
-  margin-bottom: 20px;
+.page-head h2 {
+  margin: 0 0 6px;
+  color: var(--text-strong);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.page-head p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ---------- 指标卡 ---------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 26px;
 }
 
 .stat-card {
   display: flex;
   align-items: center;
-  padding: 20px;
+  gap: 16px;
+  padding: 22px 20px;
+  background: var(--paper);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.stat-card.highlight {
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(245, 196, 81, 0.16), transparent 58%),
+    var(--paper);
 }
 
 .stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 30px;
-  color: #fff;
-  margin-right: 15px;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  font-size: 21px;
 }
 
-.stat-icon.venue {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+.tint-violet {
+  color: #7c5cff;
+  background: rgba(124, 92, 255, 0.12);
 }
 
-.stat-icon.artist {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+.tint-coral {
+  color: var(--spotlight);
+  background: rgba(255, 107, 87, 0.12);
 }
 
-.stat-icon.concert {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+.tint-gold {
+  color: #c99420;
+  background: rgba(245, 196, 81, 0.18);
 }
 
-.stat-icon.order {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-}
-
-.stat-icon.user {
-  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-}
-
-.stat-icon.refund {
-  background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
-}
-
-.stat-icon.revenue {
-  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-}
-
-.stat-icon.today {
-  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+.tint-green {
+  color: #2f9e75;
+  background: rgba(52, 185, 138, 0.13);
 }
 
 .stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  min-width: 0;
 }
 
 .stat-label {
-  font-size: 14px;
-  color: #999;
+  color: var(--text-muted);
+  font-size: 13px;
 }
+
+.stat-value {
+  color: var(--text-strong);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value.revenue {
+  font-size: 24px;
+}
+
+/* ---------- 快捷操作 ---------- */
 
 .quick-actions {
-  margin-top: 20px;
+  padding: 24px;
+  background: var(--paper);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
 }
 
-.quick-actions h3 {
-  margin-bottom: 15px;
-  color: #333;
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.section-head h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.section-head span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.action-grid .el-button {
+  width: 100%;
+  margin: 0;
+  height: 42px;
+}
+
+@media (max-width: 1100px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

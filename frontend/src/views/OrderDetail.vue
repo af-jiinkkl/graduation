@@ -249,13 +249,13 @@ const formatDate = (dateStr) => {
 .amount {
   font-size: 20px;
   font-weight: bold;
-  color: #f56c6c;
+  color: var(--spotlight);
 }
 
 .action-section {
   margin-top: 32px;
   padding-top: 24px;
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid var(--line);
   text-align: center;
   display: flex;
   gap: 16px;
