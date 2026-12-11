@@ -143,6 +143,9 @@ public class StockServiceImpl implements StockService {
             return false;
         }
         
+        // 3. 库存变化后清除演唱会详情缓存，避免页面显示旧库存
+        evictConcertDetailCache(fareId);
+
         logger.info("库存扣减成功(Redis+MySQL)，票档ID: {}, 扣减数量: {}", fareId, quantity);
         return true;
     }
@@ -164,8 +167,27 @@ public class StockServiceImpl implements StockService {
         
         // 2. 恢复 Redis 库存
         restoreRedisStock(fareId, quantity);
-        
+
+        // 3. 库存变化后清除演唱会详情缓存，避免页面显示旧库存
+        evictConcertDetailCache(fareId);
+
         logger.info("库存恢复成功，票档ID: {}, 恢复数量: {}", fareId, quantity);
+    }
+
+    /**
+     * 清除演唱会详情缓存
+     * <p>fare.venueId 实际存储的是 concertId，详情接口按 concertId 缓存票档库存。</p>
+     */
+    private void evictConcertDetailCache(Integer fareId) {
+        try {
+            Fare fare = fareMapper.selectById(fareId);
+            if (fare != null && fare.getVenueId() != null) {
+                redisTemplate.delete("concert:detail:" + fare.getVenueId());
+                logger.info("已清除演唱会详情缓存，票档ID: {}, 演唱会ID: {}", fareId, fare.getVenueId());
+            }
+        } catch (Exception e) {
+            logger.warn("清除演唱会详情缓存失败，票档ID: {}", fareId, e);
+        }
     }
     
     // 辅助方法：仅恢复 Redis 库存

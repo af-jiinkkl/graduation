@@ -38,7 +38,7 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         
         try {
             if (StpUtil.isLogin()) {
-                if (StpUtil.hasRole("1")) { // "1" 代表管理员角色
+                if (StpUtil.hasRole("admin")) { // 管理员角色
                     limit = 300;
                     rolePrefix = "admin";
                 }

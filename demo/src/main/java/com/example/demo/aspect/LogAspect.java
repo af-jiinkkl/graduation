@@ -15,7 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.ServletRequest;
+import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 
@@ -76,10 +79,22 @@ public class LogAspect {
         String operationType = determineOperationType(className, methodName);
         operationLog.setOperationType(operationType);
         
-        // 获取请求参数
+        // 获取请求参数（跳过 Servlet 对象，避免序列化响应导致 getWriter 被提前调用）
         try {
             Object[] args = joinPoint.getArgs();
-            String params = objectMapper.writeValueAsString(args);
+            Object[] safeArgs = new Object[args.length];
+            for (int i = 0; i < args.length; i++) {
+                Object arg = args[i];
+                if (arg instanceof ServletRequest || arg instanceof ServletResponse
+                        || arg instanceof MultipartFile) {
+                    safeArgs[i] = "[" + arg.getClass().getSimpleName() + "]";
+                } else {
+                    safeArgs[i] = arg;
+                }
+            }
+            String params = objectMapper.writeValueAsString(safeArgs);
+            // 脱敏密码字段，避免明文写入操作日志
+            params = params.replaceAll("\"([a-zA-Z]*[Pp]assword)\"\\s*:\\s*\"[^\"]*\"", "\"$1\":\"***\"");
             // 限制参数长度
             if (params.length() > 500) {
                 params = params.substring(0, 500) + "...";
