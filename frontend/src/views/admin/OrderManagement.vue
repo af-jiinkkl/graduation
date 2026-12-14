@@ -63,7 +63,7 @@
           <el-descriptions-item label="订单金额">¥{{ orderDetail.amount }}</el-descriptions-item>
           <el-descriptions-item label="购买数量">{{ orderDetail.quantity }}张</el-descriptions-item>
           <el-descriptions-item label="下单时间">{{ orderDetail.createTime }}</el-descriptions-item>
-          <el-descriptions-item label="支付时间">{{ orderDetail.payTime || '未支付' }}</el-descriptions-item>
+          <el-descriptions-item label="最近更新">{{ orderDetail.updateTime || '-' }}</el-descriptions-item>
         </el-descriptions>
       </div>
       <template #footer>
@@ -173,7 +173,7 @@ const fetchOrders = async () => {
 const handleView = async (row) => {
   try {
     const response = await request.get(`/orders/admin/${row.id}`)
-    currentDetail.value = response.data
+    orderDetail.value = response.data
     detailVisible.value = true
   } catch (error) {
     ElMessage.error('加载订单详情失败')
