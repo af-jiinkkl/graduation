@@ -195,31 +195,17 @@ public class FileUploadServiceImpl implements FileUploadService {
     
     /**
      * 构建文件访问 URL
-     * 
+     *
+     * <p>返回相对路径（如 /api/v1/uploads/xxx.png），不拼接协议、域名和端口。
+     * 浏览器会按当前访问的地址自动补全，本地开发和服务器部署可以共用同一份数据，
+     * 换域名或启用 HTTPS 也不需要修改数据库中已有的图片地址。</p>
+     *
      * @param fileName 文件名
-     * @return 文件访问 URL
+     * @return 文件访问相对路径
      */
     private String buildFileUrl(String fileName) {
-        // 获取请求的协议、服务器地址和端口
-        String scheme = request.getScheme(); // http 或 https
-        String serverName = request.getServerName(); // 服务器地址
-        int serverPort = request.getServerPort(); // 端口
-        String contextPath = request.getContextPath(); // 上下文路径
-        
-        // 构建基础 URL
-        StringBuilder url = new StringBuilder();
-        url.append(scheme).append("://").append(serverName);
-        
-        // 如果不是默认端口，添加端口号
-        if ((scheme.equals("http") && serverPort != 80) || 
-            (scheme.equals("https") && serverPort != 443)) {
-            url.append(":").append(serverPort);
-        }
-        
-        // 添加上下文路径和文件路径
-        url.append(contextPath).append("/uploads/").append(fileName);
-        
-        return url.toString();
+        String contextPath = request.getContextPath(); // 上下文路径，如 /api/v1
+        return contextPath + "/uploads/" + fileName;
     }
     
     /**
